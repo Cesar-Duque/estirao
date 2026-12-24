@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estirão · Transporte rodoviário</title>
+<meta name="description" content="Acompanhe um caminhão de São Paulo a Florianópolis: a rolagem dirige a viagem, da madrugada no galpão à entrega à noite.">
+<link rel="canonical" href="https://cesar-duque.github.io/estirao/"><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="https://cesar-duque.github.io/estirao/"><meta property="og:title" content="Estirão · Transporte rodoviário"><meta property="og:description" content="Role a página e dirija de São Paulo a Florianópolis."><meta property="og:image" content="https://cesar-duque.github.io/estirao/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Caminhão da Estirão na estrada ao amanhecer, com a frase 700 km pela frente"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c1220"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238e2f22'/%3E%3Cpath d='M16 4v6M16 13v6M16 22v6' stroke='%23f5b81c' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/caminhao.webp"><link rel="preload" as="font" type="font/woff2" href="fontes/archivo.woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fontes/archivo.woff2) format('woff2')}
+:root{--noite:#0c1220;--faixa:#f5b81c;--oxido:#8e2f22;--bau:#ece4d8;--tinta:#1b1a1c;--lado:clamp(20px,4.4vw,72px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--noite)}
+body{font:450 18px/1.55 Archivo,system-ui,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--faixa);outline-offset:4px}
+.pular{position:fixed;left:16px;top:-80px;z-index:9;background:var(--faixa);padding:12px 18px;color:var(--tinta)}.pular:focus{top:16px}
+.marca{font-weight:850;font-stretch:125%;font-size:25px;line-height:1;letter-spacing:-.03em;text-decoration:none}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:clamp(18px,2.4vw,36px);height:76px;padding:0 var(--lado);color:#fff;font-weight:600;font-size:16px;transition:background .3s}
+header.fora{background:var(--noite)}
+header .marca{margin-right:auto}
+header a:not(.marca){text-decoration:none;white-space:nowrap}
+.paradas{display:flex;list-style:none;padding:0}
+.paradas a{display:block;padding:12px 16px 10px;position:relative}
+.paradas a::before,.paradas a::after{content:"";position:absolute;bottom:3px;left:0;right:0;height:3px;background:#fff5}
+.paradas a::after{background:var(--faixa);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.paradas .foi::after,.paradas [aria-current]::after{transform:none}
+header .solto{padding:12px 0}
+header .solto:hover,.paradas a:hover{color:var(--faixa)}
+.pedir{background:var(--faixa);color:var(--tinta);font-weight:750;border-radius:4px;padding:13px 18px;transition:background .2s}.pedir:hover{background:#ffd050}
+.parada{position:absolute;top:calc((100% - 100vh)*var(--q))}
+#viagem{height:900vh;position:relative}
+.palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
+#cena{position:absolute;inset:0;width:100%;height:100%}
+.frase{position:absolute;left:var(--lado);top:clamp(84px,12vh,130px);max-width:min(92vw,1180px);opacity:0;visibility:hidden}
+.frase h1,.frase h2{font-weight:850;font-stretch:125%;font-size:clamp(min(35px,8.8vw),min(5.9vw,10.6vh),104px);line-height:.98;letter-spacing:-.035em;white-space:nowrap;text-shadow:0 2px 28px #0006}
+.frase p{margin-top:18px;font-size:clamp(18px,1.5vw,22px);max-width:34ch;text-shadow:0 1px 12px #000a}
+.painel{position:absolute;inset:auto var(--lado) max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto 1fr;gap:4px 28px;align-items:end;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #000c}
+.painel b{font-weight:800;font-stretch:115%;font-size:clamp(25px,2.7vw,40px);line-height:1;letter-spacing:-.02em}
+.painel span{justify-self:end;text-align:right;font-weight:600}
+.trilho{grid-column:1/-1;height:4px;margin-top:10px;background:#fff4;position:relative}
+.trilho i{position:absolute;inset:0;background:var(--faixa);transform-origin:0 50%;transform:scaleX(0)}
+footer h2{font-weight:850;font-stretch:125%;font-size:clamp(35px,5vw,80px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+#servicos{background:var(--bau);height:480vh;position:relative}
+.carga{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:clamp(100px,13vh,130px) var(--lado) clamp(24px,4vh,44px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.carga h2,#cotacao h2{font-weight:850;font-stretch:125%;font-size:clamp(35px,min(5vw,9vh),80px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+.lado{position:relative;flex:none;width:min(100%,calc((100svh - 412px)*2.69));aspect-ratio:1481/550;margin:0 auto}
+.lado::before{content:"";position:absolute;inset:94% 1% -3%;background:radial-gradient(closest-side,#1b1a1c88,#1b1a1c00)}
+.lado>img{position:absolute;inset:0;width:100%;height:100%}
+.abertura{position:absolute;left:1.08%;top:9.091%;width:74.544%;height:58.727%;overflow:hidden;background:url(img/bau.webp) 0 0/100% 100%;opacity:0}
+.item{position:absolute;bottom:2.6%;visibility:hidden}
+.item img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px #0005)}
+.item span{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;font-weight:650;font-size:clamp(12px,1vw,15px);line-height:1;padding:6px 8px;border-radius:3px;white-space:nowrap;opacity:0;transition:opacity .25s}
+.item.dentro span{opacity:1}
+.carga ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px)}
+.carga li{border-top:4px solid #1b1a1c30;padding-top:18px;position:relative;color:#645d55;transition:color .3s}
+.carga li::before{content:"";position:absolute;inset:-4px 0 auto;height:4px;background:var(--oxido);transform:scaleX(var(--v,0));transform-origin:0 50%}
+.carga li.on{color:var(--tinta)}
+.carga h3{font-weight:800;font-stretch:118%;font-size:clamp(23px,2.1vw,32px);line-height:1.1;letter-spacing:-.025em}
+.carga li p{margin-top:8px;max-width:40ch;font-size:clamp(17px,1.25vw,19px);line-height:1.45}
+#cotacao{background:var(--faixa);padding:clamp(100px,11vw,160px) 0 clamp(64px,8vw,110px)}
+#cotacao h2,.campos{margin:0 var(--lado)}
+.campos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(28px,3.4vw,52px) clamp(24px,5vw,88px)}
+label,legend{font-weight:700;font-size:18px}
+label i{font-style:normal;font-weight:500}
+fieldset{border:0;padding:0;min-width:0}
+input{font:inherit;color:var(--tinta);background:none;border:0;border-bottom:3px solid var(--tinta);border-radius:0;width:100%;padding:10px 0;font-weight:600;font-size:22px;min-height:56px}
+input::placeholder{color:#1b1a1ca8;opacity:1}
+.rota{margin-top:clamp(36px,4.5vw,64px)}
+.rota input{font-weight:850;font-stretch:125%;font-size:clamp(28px,4.4vw,70px);letter-spacing:-.035em;padding:4px 0 8px}
+#cotacao :focus-visible{outline-color:var(--tinta)}
+.faixa{background:#222126;height:clamp(92px,10vw,148px);margin:clamp(36px,4.5vw,64px) 0;position:relative;overflow:hidden}
+.faixa::before{content:"";position:absolute;left:0;right:0;bottom:22%;height:5px;background:repeating-linear-gradient(90deg,var(--faixa) 0 48px,#0000 48px 84px)}
+.faixa img{position:absolute;bottom:12%;left:var(--lado);height:72%;width:auto;aspect-ratio:1481/550;transform:translateX(calc((100vw - 2*var(--lado) - 100%)*var(--p,0)));transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.tipos{grid-column:1/-1}
+.tipos div{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,20px);margin-top:12px}
+.tipos label{position:relative;cursor:pointer;border:3px solid var(--tinta);border-radius:6px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(17px,1.5vw,22px);line-height:1.2;transition:background .2s}
+.tipos label:hover{background:#ffd050}
+.tipos label:has(:checked){background:var(--bau)}
+.tipos label:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:4px}
+.tipos input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.tipos img{height:clamp(56px,6.4vw,96px);width:auto}
+.enviar{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:16px 28px}
+button{font:inherit;font-weight:750;font-size:20px;color:#fff;background:var(--tinta);border:0;border-radius:4px;padding:20px 30px;cursor:pointer;transition:background .2s}
+button:hover{background:var(--oxido)}button:active{transform:translateY(1px)}
+footer{background:#00050f;color:#fff;position:relative;overflow:hidden}
+.traseira{position:relative;margin:-5% 0 -3%;container-type:inline-size}
+.traseira img{display:block;width:100%;height:auto}
+.traseira p{position:absolute;font-weight:850;font-stretch:125%;line-height:1;white-space:nowrap;text-align:center}
+.porta{top:33%;width:15.2%;font-size:4.3cqw;letter-spacing:-.04em;color:#5f1c14}
+.porta.e{left:52%}.porta.d{left:71.7%}
+.choque{left:55%;width:29.2%;top:72.1%;font-size:1.8cqw;letter-spacing:-.02em;color:#ffe3a1}
+.fim{position:absolute;z-index:1;inset:0 52% 0 0;padding:clamp(56px,8vw,120px) 0 40px var(--lado);display:flex;flex-direction:column;align-items:flex-start}
+.fim ul{list-style:none;padding:0;margin-top:clamp(24px,3vw,44px);font-size:clamp(19px,1.6vw,23px);font-weight:600}
+.fim li a{display:inline-block;padding:9px 0;text-decoration-color:var(--faixa);text-decoration-thickness:2px;text-underline-offset:7px}.fim li a:hover{color:var(--faixa)}
+.freio{position:absolute;width:20%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);background:radial-gradient(closest-side,#ffd9c8 0,#ff3a22e6 9%,#ff1c0c66 28%,#ff1c0c00);mix-blend-mode:screen;opacity:0;transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.parou .freio{opacity:1;transform:translate(-50%,-50%)}
+.freio.chao{aspect-ratio:1/1.3;background:radial-gradient(closest-side,#ff2a1699,#ff1c0c00)}
+@media(min-width:761px){.estreita{display:none}}
+@media(max-width:1080px){.paradas{display:none}}
+@media(max-width:760px){
+ header{height:64px}header .solto{display:none}.pedir{padding:11px 14px}.marca{font-size:21px}
+ .frase{top:88px}
+ .fim{position:relative;inset:auto;padding:64px var(--lado) 0}
+ .traseira{width:215%;margin:-12% 0 0 -103%}.traseira img{-webkit-mask:linear-gradient(#0000,#000 15%);mask:linear-gradient(#0000,#000 15%)}
+ .painel{gap:4px 18px}.painel span{font-size:16px;line-height:1.25}
+ .carga{padding-top:92px;justify-content:flex-start;gap:30px}
+ .lado{width:min(215vw,calc((100svh - 390px)*2.69));margin:0;transform:translateX(calc((100vw - 2*var(--lado) - 100%)*var(--pan,1)))}
+ .carga ul{gap:8px;padding-bottom:160px;margin-top:auto;position:relative}.carga li{padding:0}
+ .carga h3,.carga li p{position:absolute;left:0;width:calc(300% + 16px);opacity:0;transition:opacity .25s}.carga h3{top:20px}.carga li p{top:54px}
+ .carga li:nth-child(2)>*{left:calc(-100% - 8px)}.carga li:nth-child(3)>*{left:calc(-200% - 16px)}
+ .carga li.on>*{opacity:1}
+ .campos{grid-template-columns:1fr}.tipos div{grid-template-columns:1fr}.tipos label{padding:10px 18px}button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#viagem{height:500vh}}
+</style></head><body>
+<a class="pular" href="#servicos">Pular a viagem</a>
+<header><a class="marca" href="#viagem">ESTIRÃO</a><nav aria-label="Paradas da viagem"><ol class="paradas"><li><a href="#viagem">Galpão</a></li><li><a href="#estrada">Estrada</a></li><li><a href="#serra">Serra</a></li><li><a href="#chegada">Chegada</a></li></ol></nav><a class="solto" href="#servicos">Serviços</a><a class="pedir" href="#cotacao">Pedir cotação</a></header>
+<main>
+<section id="viagem" aria-label="Viagem de São Paulo a Florianópolis"><i class="parada" id="estrada" style="--q:.4"></i><i class="parada" id="serra" style="--q:.62"></i><i class="parada" id="chegada" style="--q:1"></i><div class="palco"><canvas id="cena" aria-hidden="true"></canvas>
+<div class="frase"><h1>O dia começa<br> antes do sol.</h1><p>Role para dirigir de São Paulo a Florianópolis.</p></div>
+<div class="frase"><h2>700 km<br class="estreita"> pela frente.</h2></div>
+<div class="frase"><h2>A serra faz parte<br> do caminho.</h2></div>
+<div class="frase"><h2>Entregue.</h2><p>Saiu de madrugada, chegou no mesmo dia.</p></div>
+<div class="painel" aria-hidden="true"><b id="hora">04:30</b><b id="km">0 km</b><span id="trecho">São Paulo</span><div class="trilho"><i></i></div></div></div></section>
+<section id="servicos"><div class="carga"><h2>O que vai no baú.</h2>
+<div class="lado" aria-hidden="true"><img src="img/lado.webp" width="1481" height="550" alt=""><div class="abertura"></div></div>
+<ul><li><h3>Carga fechada</h3><p>O baú inteiro é seu. Carrega na sua porta e só abre no destino.</p></li>
+<li><h3>Carga fracionada</h3><p>Seu volume divide a viagem com outros da mesma rota. Você paga pelo espaço que ocupa.</p></li>
+<li><h3>Entrega agendada</h3><p>Cada parada tem dia e horário combinados com quem vai receber.</p></li></ul></div></section>
+<section id="cotacao"><h2>Para onde vai a sua carga?</h2><form>
+<div class="campos rota"><label>De<input name="origem" required maxlength="80" autocomplete="off" placeholder="Santos"></label><label>Para<input name="destino" required maxlength="80" autocomplete="off" placeholder="Itajaí"></label></div>
+<div class="faixa" aria-hidden="true"><img src="img/lado.webp" width="1481" height="550" alt="" loading="lazy"></div>
+<div class="campos"><fieldset class="tipos"><legend>Como ela viaja</legend><div>
+<label>Carga fechada<input type="radio" name="tipo" value="Carga fechada" checked><img src="img/caixas.webp" alt="" loading="lazy"></label>
+<label>Carga fracionada<input type="radio" name="tipo" value="Carga fracionada"><img src="img/volumes.webp" alt="" loading="lazy"></label>
+<label>Entrega agendada<input type="radio" name="tipo" value="Entrega agendada"><img src="img/engradado.webp" alt="" loading="lazy"></label></div></fieldset>
+<label>O que você vai levar <i>(opcional)</i><input name="carga" maxlength="120" autocomplete="off" placeholder="12 paletes de café"></label><label>Data da coleta <i>(opcional)</i><input name="data" type="date"></label>
+<div class="enviar"><button>Pedir cotação no WhatsApp</button><p>A mensagem abre pronta para você revisar.</p></div></div></form></section>
+</main>
+<footer><div class="fim"><h2>Até o próximo frete.</h2><ul><li><a href="#viagem">Voltar ao galpão</a></li><li><a href="#servicos">Serviços</a></li><li><a href="#cotacao">Pedir cotação</a></li></ul></div>
+<div class="traseira"><img src="img/traseira.webp" width="1536" height="1024" loading="lazy" alt="Traseira do caminhão da Estirão parado na estrada à noite, com as lanternas acesas"><p class="porta e" aria-hidden="true">ESTI</p><p class="porta d" aria-hidden="true">RÃO</p><i class="freio" style="left:52.6%;top:73.4%"></i><i class="freio" style="left:86.4%;top:73.4%"></i><i class="freio chao" style="left:52.6%;top:93%"></i><i class="freio chao" style="left:86.4%;top:93%"></i><p class="choque">Saudade não paga frete.</p></div></footer>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+/* viagem:inicio */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),suave=(v,a,b)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)}
+// liga pontos [q, valor] por retas
+const reta=(q,P)=>{const i=P.findIndex(p=>p[0]>=q);if(i<0)return P.at(-1)[1];if(!i)return P[0][1];const [a,x]=P[i-1],[b,y]=P[i];return x+(y-x)*(q-a)/(b-a)}
+const HORA=[[.12,270],[.2,285],[.35,370],[.62,760],[.9,1140]],KM=[[.2,0],[.35,90],[.56,400],[.72,520],[.9,700]]
+const TRECHOS=[[1,'São Paulo'],[400,'BR-116, Régis Bittencourt'],[520,'BR-376, Serra do Mar'],[700,'BR-101, litoral catarinense'],[Infinity,'Florianópolis']]
+const PARADAS=[.0,.4,.62,1],METROS=210
+// arranca de .12 a .24, mantém a velocidade e freia de .78 a .92
+function rodado(q){const a=.12,b=.24,c=.78,d=.92,v=1/((b-a)/2+c-b+(d-c)/2);q=clamp(q,a,d)
+ return METROS*v*(q<b?(q-a)**2/(b-a)/2:q<c?(b-a)/2+q-b:(b-a)/2+c-b+(d-c)/2-(d-q)**2/(d-c)/2)}
+function viagem(q){q=clamp(q)
+ const km=Math.round(reta(q,KM)),hora=Math.floor(reta(q,HORA))
+ return {cena:suave(q,.22,.31)+suave(q,.47,.57)+suave(q,.72,.81),metros:rodado(q),km,trecho:TRECHOS.find(t=>km<t[0])[1],
+  hora:String(Math.floor(hora/60)).padStart(2,'0')+':'+String(hora%60).padStart(2,'0'),
+  zoom:1+1.25*(1-suave(q,.01,.17)),farol:1-.85*suave(q,.32,.42)+.85*suave(q,.7,.78),
+  frases:[1-suave(q,.13,.18),suave(q,.27,.31)*(1-suave(q,.43,.47)),suave(q,.53,.57)*(1-suave(q,.67,.71)),suave(q,.88,.93)],
+  // largura da letra: cada frase chega estreita e estica
+  estica:[1,suave(q,.27,.38),suave(q,.53,.61),suave(q,.88,.98)]}
+}
+// baú: abre a lateral e depois carrega um serviço por vez. v é o andamento de cada serviço, dentro é quanto cada volume já entrou
+const VOLUMES=[6,5,4],DESCANSO=[.32,.62,1]
+function bau(q){q=clamp(q)
+ return {aberto:suave(q,.02,.1),vez:q<.4?0:q<.7?1:2,servicos:VOLUMES.map((n,i)=>{
+  const v=clamp((q-.1-i*.3)/.3),sai=i<2?suave(v,.84,1):0
+  return {v,dentro:Array.from({length:n},(_,j)=>v<=0||sai===1?0:suave(v,j*.45/n,j*.45/n+.2)*(1-sai))}})}
+}
+const mensagem=({origem,destino,tipo,carga='',data=''})=>['Olá! Quero uma cotação de transporte.','Origem: '+origem.trim(),'Destino: '+destino.trim(),'Serviço: '+tipo,carga.trim()&&'Carga: '+carga.trim(),data&&'Coleta: '+data.split('-').reverse().join('/')].filter(Boolean).join('\n')
+/* viagem:fim */
+
+// Medidas em pixels da foto do caminhão. FUGA é onde as retas paralelas a ele se encontram.
+const FUGA=[2830,545],CHAO=815,PROF=19,METRO=245
+const RODAS=[[584,706,32.5,67.5],[886,677,23.5,55.5],[1252,647,19.5,44.5],[1323.5,642,18,41.5],[1384,638,14.5,40.5]]
+const FAROIS=[[392,622,1],[52,617,.62]]
+// horizonte: altura do horizonte em cada foto. cor: luz multiplicada no caminhão
+const CENAS=[{foto:'galpao',horizonte:.675,cor:'#3a4259',pista:0},{foto:'estrada',horizonte:.69,cor:'#d9b6a6',pista:1},{foto:'serra',horizonte:.71,cor:'#fffdf6',pista:1},{foto:'chegada',horizonte:.74,cor:'#5a607c',pista:.0}]
+const tela=$('#cena'),c=tela.getContext('2d'),sec=$('#viagem'),palco=$('.palco'),frases=all('.frase'),trilho=$('.trilho i'),marca=$('header .marca'),paradas=all('.paradas a'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
+let rodas=[],cercas=[],w,h,dpr,passo,q=0,antes=0,raf=0,luz=0,partida=0,vel=0,metrosAntes=0,fotos={},vestidos=[],sombra,facho,brilho
+const novo=(W,H,f)=>{const e=document.createElement('canvas');e.width=W;e.height=H;f(e.getContext('2d'));return e}
+const abrir=async n=>{const i=new Image;i.src=`img/${n}.webp`;await i.decode();return i}
+
+// ponto do chão: lado em metros a partir da roda dianteira (positivo = perto de nós), atrás em metros
+const chao=(lado,atras,alto=0)=>{const k=1/(1+atras/PROF);return [FUGA[0]+(553+lado*METRO-FUGA[0])*k,FUGA[1]+(CHAO-alto*METRO-FUGA[1])*k]}
+const forma=(g,P,cor)=>{g.fillStyle=cor;g.beginPath();P.forEach(p=>g.lineTo(...p));g.fill()}
+const tira=(g,l1,l2,a,b,cor)=>forma(g,[chao(l1,a),chao(l2,a),chao(l2,b),chao(l1,b)],cor)
+
+function preparar(){
+ const vestir=t=>CENAS.map(s=>novo(t.width,t.height,g=>{g.drawImage(t,0,0);g.globalCompositeOperation='multiply';g.fillStyle=s.cor;g.fillRect(0,0,t.width,t.height);g.globalCompositeOperation='destination-in';g.drawImage(t,0,0)}))
+ vestidos=vestir(fotos.caminhao);cercas=vestir(fotos.cerca)
+ // roda em velocidade: média de várias posições entre dois furos
+ const borrada=novo(320,320,g=>{g.translate(160,160);for(let i=0;i<12;i++){g.globalAlpha=1/(i+1);g.drawImage(fotos.roda,-160,-160,320,320);g.rotate(Math.PI/60)}})
+ rodas=[vestir(fotos.roda),vestir(borrada)]
+ sombra=novo(1900,1000,g=>{g.translate(200,0);g.filter='blur(14px)';tira(g,-2.35,.12,-1.2,15.5,'#000')})
+ facho=novo(2400,1300,g=>{g.translate(1500,-300);g.filter='blur(38px)';for(const [l,f] of [[-.25,.34],[-1.95,.26]]){const a=chao(l,-1),b=chao(l-.4,-11),k=g.createLinearGradient(...a,...b);k.addColorStop(0,`rgba(205,220,255,${f})`);k.addColorStop(1,'rgba(205,220,255,0)');forma(g,[chao(l-.4,-1),chao(l+.4,-1),chao(l+1.1,-11),chao(l-1.9,-11)],k)}})
+ brilho=novo(256,256,g=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'#fff');r.addColorStop(.08,'#f4f8ffe6');r.addColorStop(.25,'#cfe0ff55');r.addColorStop(1,'#cfe0ff00');g.fillStyle=r;g.fillRect(0,0,256,256)})
+}
+function medir(){w=palco.clientWidth;h=palco.clientHeight;dpr=Math.min(devicePixelRatio||1,2);tela.width=w*dpr;tela.height=h*dpr;passo=sec.offsetHeight-h;pedir()}
+const bruto=()=>clamp((scrollY-sec.offsetTop)/passo)
+
+function fundo(i,m,hy){
+ const s=CENAS[i],f=fotos[s.foto]
+ if(!f){const g=c.createLinearGradient(0,hy-h*.7,0,hy);g.addColorStop(0,['#05070d','#33426b','#4f8fc6','#0b1226'][i]);g.addColorStop(1,['#10141f','#f0a070','#cfe3ee','#2a3350'][i]);c.fillStyle=g;c.fillRect(-w,-h,3*w,3*h);c.fillStyle=['#0c0d11','#4a4346','#6b6c6e','#15171e'][i];c.fillRect(-w,hy,3*w,2*h);return}
+ // a paisagem recua devagar para a direita, no sentido do ponto de fuga
+ const e=Math.max(w*1.16/f.width,hy/(f.height*s.horizonte),(h-hy)/(f.height*(1-s.horizonte))),L=f.width*e,sobra=L-w
+ c.drawImage(f,-sobra*(1-clamp(m)),hy-f.height*s.horizonte*e,L,f.height*e)
+}
+// a foto da defensa entra em fatias, cada uma inclinada conforme a perspectiva
+function defensa(t,metros){
+ for(let k=0;k<30;k++){
+  const a=k*4-16+metros%4,n=a<4?10:a<24?4:1
+  for(let j=0;j<n;j++){
+   const s=a+j*4/n;if(s<-15.5)continue
+   const L=t.width/n,A=chao(-4.6,s,.78),B=chao(-4.6,s+4/n,.78),C=chao(-4.6,s)
+   c.save();c.transform((B[0]-A[0])/L,(B[1]-A[1])/L,0,(C[1]-A[1])/t.height,...A);c.drawImage(t,j*L,0,L,t.height,0,0,L+1,t.height);c.restore()
+  }
+ }
+}
+function pista(metros,forca,i,m){
+ if(forca<=0)return
+ c.globalAlpha=forca
+ // emendas do asfalto, faixa amarela do nosso lado, borda branca e defensa do outro
+ for(let k=-1;k<16;k++){const a=k*7-13+metros%7;if(a>-17)tira(c,-5,9,a,a+.35,'#0000001c')}
+ for(let a=-16;a<130;a+=a<20?4:20)tira(c,-3.15,-3.0,a,a+(a<20?4:20),'#f3efe6cc')
+ for(let k=-1;k<12;k++){const a=k*12-15+metros%12;if(a>-18)tira(c,1.15,1.3,Math.max(a,-17.5),a+4,'#f5b81c')}
+ tira(c,-4.85,-4.35,-16,130,'#00000030')
+ defensa(cercas[Math.max(i,1)],metros);if(i===1&&m>0){c.globalAlpha=forca*m;defensa(cercas[2],metros)}
+ c.globalAlpha=1
+}
+function desenhar(v){
+ // em tela estreita, o enquadramento corre até o baú na serra e volta
+ const pe=w/h<.9,larg=pe?w*1.5:Math.min(w*.67,h*1.1),e0=larg/1498,x0=pe?w*(.06-.61*(1-Math.abs(clamp(v.cena,1,3)-2))):w-larg-w*.045,y0=h*(pe?.8:.89)-816*e0
+ const i=Math.min(Math.floor(v.cena),2),m=v.cena-i
+ c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'
+ // aproxima a partir do farol, que começa mais ao centro da tela
+ const [fx,fy]=[x0+FAROIS[0][0]*e0,y0+FAROIS[0][1]*e0],z=v.zoom,p=(z-1)/1.25
+ c.translate(fx+(w*(pe?.6:.62)-fx)*p,fy+(h*.68-fy)*p);c.scale(z,z);c.translate(-fx,-fy)
+ const hy=y0+FUGA[1]*e0
+ fundo(i,v.metros/METROS,hy);if(m>0){c.globalAlpha=m;fundo(i+1,v.metros/METROS,hy);c.globalAlpha=1}
+ c.translate(x0,y0);c.scale(e0,e0)
+ pista(v.metros,CENAS[i].pista*(1-m)+CENAS[i+1].pista*m,i,m)
+ // facho no chão, à frente do caminhão
+ c.globalCompositeOperation='screen'
+ c.globalAlpha=v.farol*luz;c.drawImage(facho,-1500,300);c.globalAlpha=1
+ c.globalCompositeOperation='source-over'
+ c.globalAlpha=.78;c.drawImage(sombra,-200,0);c.globalAlpha=1
+ c.drawImage(vestidos[i],0,0);if(m>0){c.globalAlpha=m;c.drawImage(vestidos[i+1],0,0);c.globalAlpha=1}
+ const rapido=clamp(vel/9),peca=(r,o)=>{c.globalAlpha=o;c.drawImage(r[i],-160,-160);if(m>0){c.globalAlpha=o*m;c.drawImage(r[i+1],-160,-160)}}
+ for(const [x,y,rx,ry] of RODAS){
+  c.save();c.translate(x,y);c.scale(rx/160,ry/160)
+  c.rotate(-v.metros/.5);peca(rodas[0],1);if(rapido>.02)peca(rodas[1],rapido);c.restore()
+ }
+ c.globalCompositeOperation='lighter'
+ const on=v.farol*luz
+ for(const [x,y,f] of FAROIS){const r=(110+170*on)*f;c.globalAlpha=on;c.drawImage(brilho,x-r,y-r,2*r,2*r);c.globalAlpha=on*.5;c.drawImage(brilho,x-r*2.6,y-r*.1,r*5.2,r*.2)}
+ c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'
+ // escurece o topo e a base para os textos
+ for(const [a,b,o] of [[0,h*.5,.5],[h,h*.78,.62]]){const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,`rgba(8,12,22,${o})`);g.addColorStop(1,'rgba(8,12,22,0)');c.fillStyle=g;c.fillRect(0,Math.min(a,b),w,Math.abs(a-b))}
+}
+// volumes de cada serviço, da frente para a traseira: foto, largura em % do baú e etiqueta
+const CARGAS=[Array(6).fill(['caixas',14.1,'']),[['maquina',20.2,'Florianópolis'],['tambores',16.4,'Blumenau'],['graos',15.6,'Itajaí'],['volumes',18.5,'Joinville'],['engradado',15.4,'Curitiba']],[['engradado',15.4,'17:00'],['caixas',14.1,'14:00'],['tambores',16.4,'10:30'],['volumes',18.5,'08:00']]]
+const abertura=$('.abertura'),lado=$('.lado'),carga=$('#servicos'),servicos=all('.carga li')
+const itens=CARGAS.map(l=>{let x=97.5;const vao=(95-l.reduce((s,i)=>s+i[1],0))/(l.length-1);return l.map(([f,L,t])=>{const e=document.createElement('div');x-=L;e.className='item';e.style.cssText=`left:${x}%;width:${L}%`;e.innerHTML=`<img src="img/${f}.webp" alt="">`+(t&&`<span>${t}</span>`);abertura.append(e);const o={e,recuo:(x+L)/L*100};x-=vao;return o})})
+let qb=0
+function carregar(dt){
+ const alto=carga.offsetHeight-h,y=scrollY-carga.offsetTop
+ if(y<-h||y>alto+h)return false
+ const b=clamp(y/alto),alvo=reduce.matches?DESCANSO.reduce((a,p)=>Math.abs(p-b)<Math.abs(a-b)?p:a):b
+ qb=reduce.matches||Math.abs(alvo-qb)<.0002?alvo:qb+(alvo-qb)*(1-Math.exp(-dt/110))
+ const {aberto,vez,servicos:S}=bau(qb)
+ abertura.style.opacity=aberto
+ itens.forEach((l,i)=>l.forEach(({e,recuo},j)=>{const d=S[i].dentro[j];e.style.visibility=d?'visible':'hidden';e.style.transform=`translateX(${-recuo*(1-d)}%)`;e.classList.toggle('dentro',d>.97)}))
+ servicos.forEach((e,i)=>{e.classList.toggle('on',i===vez);e.style.setProperty('--v',S[i].v)})
+ // em tela estreita, acompanha a carga da frente para a traseira
+ lado.style.setProperty('--pan',1-suave(S[vez].v,.12,.6)*(vez<2?1-suave(S[vez].v,.84,1):1))
+ return qb!==alvo
+}
+const texto=(s,t)=>{const e=$(s);if(e.textContent!==t)e.textContent=t}
+function quadro(agora){
+ raf=0;const dt=clamp(agora-antes,1,50);antes=agora
+ $('header').classList.toggle('fora',scrollY>sec.offsetTop+passo+h*.8)
+ const b=bruto(),alvo=reduce.matches?PARADAS.reduce((a,p)=>Math.abs(p-b)<Math.abs(a-b)?p:a):b
+ q=reduce.matches||Math.abs(alvo-q)<.00005?alvo:q+(alvo-q)*(1-Math.exp(-dt/130))
+ // os faróis acendem uma vez, na abertura
+ partida||=agora;const t=(agora-partida)/1000;luz=reduce.matches||t>1.1?1:t<.35?0:t<.45?.7:t<.55?.1:suave(t,.55,1.1)
+ const v=viagem(q);vel+=(Math.abs(v.metros-metrosAntes)/dt*1000-vel)*(1-Math.exp(-dt/80));metrosAntes=v.metros;if(vel<.05)vel=0
+ if(scrollY<sec.offsetTop+passo+h)desenhar(v)
+ frases.forEach((e,i)=>{const o=v.frases[i];e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden';if(o>.01)e.firstElementChild.style.fontStretch=Math.round(70+55*(i?v.estica[i]:reduce.matches?1:suave(t,.35,1.1)))+'%'})
+ texto('#hora',v.hora);texto('#km',v.km+' km');texto('#trecho',v.trecho);trilho.style.transform=`scaleX(${v.km/700})`
+ // o nome estica com os quilômetros
+ marca.style.fontStretch=(75+Math.round(v.km/14))+'%'
+ const aqui=Math.round(v.cena);paradas.forEach((e,i)=>{e.classList.toggle('foi',i<aqui);i===aqui?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current')})
+ const mexendo=carregar(dt)
+ if(q!==alvo||luz<1||vel||mexendo)pedir()
+}
+function pedir(){if(!raf&&vestidos.length)raf=requestAnimationFrame(quadro)}
+addEventListener('scroll',pedir,{passive:true});addEventListener('resize',medir);reduce.addEventListener('change',medir)
+const form=$('form'),faixa=$('.faixa'),andar=()=>faixa.style.setProperty('--p',['origem','destino','carga','data'].filter(n=>form.elements[n].value.trim()).length/4)
+form.elements.data.min=new Date().toLocaleDateString('sv');form.addEventListener('input',andar);andar()
+form.addEventListener('submit',e=>{e.preventDefault();open('https://wa.me/?text='+encodeURIComponent(mensagem(Object.fromEntries(new FormData(e.target)))),'_blank','noopener')})
+// o caminhão freia quando o rodapé termina de aparecer
+new IntersectionObserver(([e])=>$('.traseira').classList.toggle('parou',e.isIntersecting),{rootMargin:'0px 0px -12% 0px',threshold:1}).observe($('.choque'))
+const guardar=n=>abrir(n).then(f=>{fotos[n]=f})
+Promise.all([guardar('caminhao'),guardar('roda'),guardar('cerca'),guardar('galpao').catch(()=>{})]).then(()=>{preparar();medir();q=bruto();for(const s of CENAS.slice(1))guardar(s.foto).then(pedir,()=>{})})
+</script></body></html>
