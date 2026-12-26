@@ -176,7 +176,7 @@ const FAROIS=[[392,622,1],[52,617,.62]]
 // horizonte: altura do horizonte em cada foto. cor: luz multiplicada no caminhão
 const CENAS=[{foto:'galpao',horizonte:.675,cor:'#3a4259',pista:0},{foto:'estrada',horizonte:.69,cor:'#d9b6a6',pista:1},{foto:'serra',horizonte:.71,cor:'#fffdf6',pista:1},{foto:'chegada',horizonte:.74,cor:'#5a607c',pista:.0}]
 const tela=$('#cena'),c=tela.getContext('2d'),sec=$('#viagem'),palco=$('.palco'),frases=all('.frase'),trilho=$('.trilho i'),marca=$('header .marca'),paradas=all('.paradas a'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
-let rodas=[],cercas=[],w,h,dpr,passo,q=0,antes=0,raf=0,luz=0,partida=0,vel=0,metrosAntes=0,fotos={},vestidos=[],sombra,facho,brilho
+let rodas=[],cercas=[],w,h,dpr,passo,q=0,antes=0,raf=0,luz=0,partida=0,vel=0,metrosAntes=0,fotos={},vestidos=[],sombra,facho,brilho,sombraSol,asfalto=[],reflexos=[],borradas=[],espelhos=[],nevoa,grao
 const novo=(W,H,f)=>{const e=document.createElement('canvas');e.width=W;e.height=H;f(e.getContext('2d'));return e}
 const abrir=async n=>{const i=new Image;i.src=`img/${n}.webp`;await i.decode();return i}
 
@@ -187,13 +187,95 @@ const tira=(g,l1,l2,a,b,cor)=>forma(g,[chao(l1,a),chao(l2,a),chao(l2,b),chao(l1,
 
 function preparar(){
  const vestir=t=>CENAS.map(s=>novo(t.width,t.height,g=>{g.drawImage(t,0,0);g.globalCompositeOperation='multiply';g.fillStyle=s.cor;g.fillRect(0,0,t.width,t.height);g.globalCompositeOperation='destination-in';g.drawImage(t,0,0)}))
- vestidos=vestir(fotos.caminhao);cercas=vestir(fotos.cerca)
+ vestidos=CENAS.map((s,i)=>iluminar(i));cercas=vestir(fotos.cerca);texturas()
  // roda em velocidade: média de várias posições entre dois furos
  const borrada=novo(320,320,g=>{g.translate(160,160);for(let i=0;i<12;i++){g.globalAlpha=1/(i+1);g.drawImage(fotos.roda,-160,-160,320,320);g.rotate(Math.PI/60)}})
  rodas=[vestir(fotos.roda),vestir(borrada)]
  sombra=novo(1900,1000,g=>{g.translate(200,0);g.filter='blur(14px)';tira(g,-2.35,.12,-1.2,15.5,'#000')})
  facho=novo(2400,1300,g=>{g.translate(1500,-300);g.filter='blur(38px)';for(const [l,f] of [[-.25,.34],[-1.95,.26]]){const a=chao(l,-1),b=chao(l-.4,-11),k=g.createLinearGradient(...a,...b);k.addColorStop(0,`rgba(205,220,255,${f})`);k.addColorStop(1,'rgba(205,220,255,0)');forma(g,[chao(l-.4,-1),chao(l+.4,-1),chao(l+1.1,-11),chao(l-1.9,-11)],k)}})
- brilho=novo(256,256,g=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'#fff');r.addColorStop(.08,'#f4f8ffe6');r.addColorStop(.25,'#cfe0ff55');r.addColorStop(1,'#cfe0ff00');g.fillStyle=r;g.fillRect(0,0,256,256)})
+ brilho=novo(256,256,g=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'#fff');r.addColorStop(.08,'#f4f8ffe6');r.addColorStop(.22,'#cfe0ff3c');r.addColorStop(.5,'#cfe0ff10');r.addColorStop(1,'#cfe0ff00');g.fillStyle=r;g.fillRect(0,0,256,256)})
+}
+// sorteio com semente: a textura é sempre a mesma
+const sorteio=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const degrade=(g,x1,y1,x2,y2,...P)=>{const k=g.createLinearGradient(x1,y1,x2,y2);P.forEach(p=>k.addColorStop(...p));return k}
+// textura do chão: U e V são pixels por metro na largura e no comprimento; ela se repete a cada LARGO x LONGO metros
+const U=128,V=16,LARGO=8,LONGO=32
+// a luz de cada cena sobre o caminhão. lado: da frente (0) à traseira (1), com quebra na quina da cabine (.3) e no começo do baú (.465)
+// toque: de onde vem a luz forte. fio: contorno aceso, com o lado de onde ele vem. po: sujeira embaixo
+const LUZES=[
+ {lado:[[0,'#7382ac'],[.29,'#5f6d97'],[.32,'#3b4668'],[.46,'#38436a'],[.465,'#3d4a70'],[.75,'#435a94'],[1,'#4f78c8']],alto:[[0,'#fff'],[.55,'#d5d9e6'],[1,'#a9afc4']],
+  toque:[1498,260,760,420,[0,'#4a8bffb0'],[1,'#4a8bff00']],vidro:[[0,'#8fb0ff50'],[.3,'#8fb0ff14'],[.31,'#8fb0ff00'],[1,'#8fb0ff00']],fio:[.5,3.5,[0,'#b9ccff88'],[.4,'#b9ccffcc'],[1,'#5c98ff']],po:'#2a2a30'},
+ {lado:[[0,'#ffe0bd'],[.29,'#f3c3a0'],[.32,'#c79c93'],[.46,'#c9a09a'],[.465,'#f6cdb0'],[.72,'#d3a9a8'],[1,'#a58a9f']],alto:[[0,'#fff'],[.6,'#f4e6e2'],[1,'#8f7c80']],
+  toque:[0,120,470,300,[0,'#ffb14ee6'],[.6,'#ff8a3c88'],[1,'#ff8a3c00']],vidro:[[0,'#ff9a4c99'],[.35,'#e0705a55'],[.36,'#e0705a1c'],[.62,'#8a6a9a22'],[.63,'#ffb07a44'],[1,'#ffb07a00']],fio:[3.5,3.5,[0,'#ffd08a'],[.5,'#ff9d5c'],[1,'#ff8a6a88']],po:'#7a5536'},
+ {lado:[[0,'#f4f0e6'],[.29,'#ece7dc'],[.32,'#cfcdc6'],[.46,'#d2d0c8'],[.465,'#fbf8ef'],[1,'#dfe6e6']],alto:[[0,'#fff'],[.5,'#f8f8f2'],[1,'#9aa08f']],
+  toque:[300,0,420,520,[0,'#dcefff99'],[1,'#dcefff00']],vidro:[[0,'#a9d4ff99'],[.3,'#d6ecff66'],[.31,'#5f8a7a22'],[.6,'#5f8a7a2a'],[.61,'#c2e0ff44'],[1,'#c2e0ff00']],fio:[.5,3,[0,'#ffffff88'],[1,'#ffffff66']],po:'#85765a'},
+ {lado:[[0,'#9a9cbc'],[.29,'#8083a8'],[.32,'#575d84'],[.46,'#555b84'],[.465,'#646a94'],[.75,'#77739a'],[1,'#ab858c']],alto:[[0,'#fff'],[.55,'#dcdbe8'],[1,'#a8a6b8']],
+  toque:[1498,230,800,430,[0,'#ff8c4ad0'],[1,'#ff8c4a00']],vidro:[[0,'#7f9be060'],[.32,'#ff9a5a30'],[.33,'#7f9be00a'],[1,'#7f9be000']],fio:[2,3.5,[0,'#ffb765'],[.2,'#9fb2ffaa'],[.6,'#a9a8ffaa'],[1,'#ffa066']],po:'#33303a'}]
+function iluminar(i){
+ const t=fotos.caminhao,W=t.width,H=t.height,L=LUZES[i],[tx,ty,ux,uy,...toque]=L.toque,[dx,dy,...fio]=L.fio,passar=(g,modo,cor)=>{g.globalCompositeOperation=modo;g.fillStyle=cor;g.fillRect(0,0,W,H)}
+ return novo(W,H,g=>{
+  g.drawImage(t,0,0)
+  passar(g,'multiply',degrade(g,0,0,W,0,...L.lado));passar(g,'multiply',degrade(g,0,0,0,H,...L.alto));passar(g,'soft-light',degrade(g,tx,ty,ux,uy,...toque))
+  // céu refletido no para-brisa
+  g.globalCompositeOperation='screen';forma(g,[[62,197],[452,186],[398,378],[50,340]],degrade(g,60,180,330,400,...L.vidro))
+  passar(g,'soft-light',degrade(g,0,H*.62,0,H,[0,L.po+'00'],[1,L.po+'cc']))
+  const borda=novo(W,H,f=>{f.drawImage(t,0,0);f.globalCompositeOperation='destination-out';f.drawImage(t,dx,dy);passar(f,'source-in',degrade(f,0,0,W,0,...fio))})
+  g.globalCompositeOperation='lighter';g.filter='blur(1px)';g.drawImage(borda,0,0);g.filter='none'
+  g.globalCompositeOperation='destination-in';g.drawImage(t,0,0)})
+}
+// caminhão espelhado no piso molhado: a frente e a lateral tocam o chão em retas diferentes
+const espelhar=t=>novo(t.width,1500,g=>{
+ g.filter='blur(5px)'
+ for(const [x,l,k] of [[0,553,.043],[553,t.width-553,-.1186]]){g.save();g.beginPath();g.rect(x,0,l,1500);g.clip();g.transform(1,2*k,0,-1,0,2*(CHAO-k*553));g.drawImage(t,0,0);g.restore()}
+ g.filter='none';g.globalCompositeOperation='destination-in';g.fillStyle=degrade(g,0,680,0,1240,[0,'#000'],[.35,'#0009'],[1,'#0000']);g.fillRect(0,0,t.width,1500)})
+function texturas(){
+ espelhos[0]=espelhar(vestidos[0]);espelhos[3]=espelhar(vestidos[3])
+ sombraSol=novo(2300,1100,g=>{g.translate(200,0);g.filter='blur(16px)';forma(g,[chao(-.1,-1.1),chao(-.1,15.5),chao(3.4,19),chao(3.4,1.6)],degrade(g,0,800,0,1010,[0,'#0a0818cc'],[1,'#0a081800']))})
+ // asfalto: brita, trilhas de pneu, óleo, trincas seladas e um remendo
+ const a=sorteio(7),L=LARGO*U,C=LONGO*V
+ const seco=novo(L,C,g=>{
+  const im=g.createImageData(L,C),d=im.data;for(let i=0;i<d.length;i+=4){const n=a(),claro=n>.86;d[i]=claro?255:0;d[i+1]=claro?232:0;d[i+2]=claro?214:6;d[i+3]=claro?(n-.86)*1250:n<.4?(.4-n)*210:0}
+  g.putImageData(im,0,0)
+  const volta=f=>{for(const y of [-C,0,C]){g.save();g.translate(0,y);f();g.restore()}}
+  for(let i=0;i<70;i++){const x=a()*L,y=a()*C,l=40+a()*170,o=a()<.5?'0,0,6':'255,225,205';volta(()=>{g.translate(x,y);g.scale(l,l*.45);const k=g.createRadialGradient(0,0,0,0,0,1);k.addColorStop(0,`rgba(${o},.2)`);k.addColorStop(1,`rgba(${o},0)`);g.fillStyle=k;g.fillRect(-1,-1,2,2)})}
+  for(const m of [-2.25,-.05,2.3]){const x=(m+5)*U;g.fillStyle=degrade(g,x-42,0,x+42,0,[0,'#00000600'],[.5,'#0000065c'],[1,'#00000600']);g.fillRect(x-42,0,84,C)}
+  g.fillStyle='#0000044d';g.fillRect(4.9*U,70,1.7*U,58);g.strokeStyle='#000004aa';g.lineWidth=5;g.strokeRect(4.9*U,70,1.7*U,58)
+  g.lineCap=g.lineJoin='round'
+  for(let i=0;i<11;i++){let x=a()*L,y=a()*C;const deitada=i%3<2,P=[[x,y]];for(let j=0;j<9;j++){x+=deitada?30+a()*45:(a()-.5)*46;y+=deitada?(a()-.5)*9:7+a()*9;P.push([x,y])}volta(()=>{g.strokeStyle='#000004a6';g.lineWidth=2+i%3;g.beginPath();P.forEach(p=>g.lineTo(...p));g.stroke()})}
+ })
+ // em velocidade, a brita vira risco no sentido da viagem
+ const fino=novo(L/8,4,g=>{g.imageSmoothingQuality='high';g.drawImage(seco,0,0,L/8,4)}),risco=novo(L,C,g=>{g.drawImage(fino,0,0,L,C)})
+ asfalto=[seco,risco].map(x=>c.createPattern(x,'repeat'))
+ // defensa: ferrugem que escorre dos parafusos, barro embaixo e o céu quente nas dobras
+ const f=fotos.cerca,FW=f.width,FH=f.height
+ for(const [i,sol,barro,...luz] of [[1,'#ffb066','#5a432f',[0,'#ffd9b8'],[.45,'#cfa59b'],[.55,'#e9bfa6'],[1,'#86707c']],[2,'#e8f2ff','#6a6350',[0,'#fff'],[.45,'#d6d9d6'],[.55,'#f2f3ee'],[1,'#9aa093']]]){
+  const b=sorteio(21)
+  cercas[i]=novo(FW,FH,g=>{
+   g.drawImage(f,0,0);g.globalCompositeOperation='multiply';g.fillStyle=degrade(g,0,0,0,80,...luz);g.fillRect(0,0,FW,FH);g.filter='blur(1.6px)'
+   for(let n=0;n<60;n++){const perto=n<22,x=perto?8+b()*42:b()*FW,y=perto?12+b()*40:[0,34,68][n%3]+b()*8,l=perto?1+b()*2.5:3+b()*22,z=perto?12+b()*22:2+b()*5;g.fillStyle=degrade(g,0,y,0,y+z,[0,`rgba(128,62,30,${.2+b()*.4})`],[1,'rgba(128,62,30,0)']);g.fillRect(x,y,l,z)}
+   g.filter='none';g.fillStyle=degrade(g,0,50,0,FH,[0,barro+'00'],[.25,barro+'88'],[1,barro]);g.fillRect(0,0,FW,FH)
+   g.globalCompositeOperation='destination-in';g.drawImage(f,0,0)})
+  // só a chapa borra; os postes ficam nítidos
+  borradas[i]=novo(FW,FH,g=>{g.rect(0,0,FW,78);g.clip();for(let n=0;n<16;n++){const x=n*FW/16;g.globalAlpha=1/(n+1);g.drawImage(cercas[i],x,0);g.drawImage(cercas[i],x-FW,0)}})
+  // só os brilhos do metal, para a luz correr por ele
+  reflexos[i]=novo(FW,80,g=>{g.drawImage(f,0,0);g.globalCompositeOperation='multiply';g.drawImage(f,0,0);g.drawImage(f,0,0);g.fillStyle=sol;g.fillRect(0,0,FW,80);g.globalCompositeOperation='destination-in';g.drawImage(f,0,0)})
+ }
+ // neblina que emenda nas pontas, e grão de filme
+ const n=sorteio(5);nevoa=novo(1600,300,g=>{for(let i=0;i<90;i++){const x=n()*1600,y=90+n()*130,l=90+n()*190,o=.05+n()*.1;for(const d of [-1600,0,1600]){g.save();g.translate(x+d,y);g.scale(l,Math.min(y,300-y)*.95);const k=g.createRadialGradient(0,0,0,0,0,1);k.addColorStop(0,`rgba(255,255,255,${o})`);k.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=k;g.fillRect(-1,-1,2,2);g.restore()}}})
+ grao=c.createPattern(novo(256,256,g=>{const im=g.createImageData(256,256),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=n()<.5?0:255;d[i+3]=n()*19}g.putImageData(im,0,0)}),'repeat')
+}
+// o chão é desenhado linha a linha: em cada altura da tela a distância é uma só
+function brita(metros,forca,fim){
+ const M=c.getTransform(),e=M.a,passoY=2*dpr/e,rapido=clamp(vel/7),altura=CHAO-FUGA[1]
+ for(let y=FUGA[1]+altura*.36;y<fim;y+=passoY){
+  const k=(y+passoY/2-FUGA[1])/altura,o=forca*suave(k,.34,.62);if(o<.01)continue
+  const atras=PROF*(1/k-1),d=-altura*k*k/PROF/V,v=(atras-metros%LONGO)*V,u=METRO/U*k,cis=(553-METRO-FUGA[0])/altura*d,meio=passoY/2/-d+.02
+  const x=FUGA[0]+(553-5*METRO-FUGA[0])*k
+  c.setTransform(e*u,0,e*cis,e*d,M.e+e*(x-cis*v),M.f+e*(y+passoY/2-d*v))
+  const de=(-M.e/e-x)/u-2,ate=(w*dpr/e-M.e/e-x)/u+2
+  asfalto.forEach((p,i)=>{const f=o*(i?rapido:1-rapido*.85);if(f<.02)return;c.globalAlpha=f;c.fillStyle=p;c.fillRect(de,v-meio,ate-de,2*meio)})
+ }
+ c.setTransform(M);c.globalAlpha=1
 }
 function medir(){w=palco.clientWidth;h=palco.clientHeight;dpr=Math.min(devicePixelRatio||1,2);tela.width=w*dpr;tela.height=h*dpr;passo=sec.offsetHeight-h;pedir()}
 const bruto=()=>clamp((scrollY-sec.offsetTop)/passo)
@@ -205,18 +287,34 @@ function fundo(i,m,hy){
  const e=Math.max(w*1.16/f.width,hy/(f.height*s.horizonte),(h-hy)/(f.height*(1-s.horizonte))),L=f.width*e,sobra=L-w
  c.drawImage(f,-sobra*(1-clamp(m)),hy-f.height*s.horizonte*e,L,f.height*e)
 }
+// faixa de neblina que corre com a viagem; y e alt em pixels da foto do caminhão
+function neblina(y,alt,corre,forca,esq,larg){
+ if(forca<.02)return
+ const L=alt*5.3,x0=esq-((esq-corre)%L+L)%L;c.globalAlpha=forca
+ for(let x=x0;x<esq+larg;x+=L)c.drawImage(nevoa,x,y,L+1,alt)
+ c.globalAlpha=1
+}
 // a foto da defensa entra em fatias, cada uma inclinada conforme a perspectiva
-function defensa(t,metros){
+function defensa(i,metros,farol){
+ const t=cercas[i],sol=[0,1,.55][i],M=c.getTransform(),esq=-M.e/M.a,dir=esq+w*dpr/M.a,forca=c.globalAlpha,rapido=clamp(vel/9)*.8
  for(let k=0;k<30;k++){
   const a=k*4-16+metros%4,n=a<4?10:a<24?4:1
   for(let j=0;j<n;j++){
    const s=a+j*4/n;if(s<-15.5)continue
-   const L=t.width/n,A=chao(-4.6,s,.78),B=chao(-4.6,s+4/n,.78),C=chao(-4.6,s)
-   c.save();c.transform((B[0]-A[0])/L,(B[1]-A[1])/L,0,(C[1]-A[1])/t.height,...A);c.drawImage(t,j*L,0,L,t.height,0,0,L+1,t.height);c.restore()
+   const L=t.width/n,A=chao(-4.6,s,.78),B=chao(-4.6,s+4/n,.78),C=chao(-4.6,s);if(A[0]<esq-40&&B[0]<esq-40||A[0]>dir+40&&B[0]>dir+40)continue
+   c.save();c.transform((B[0]-A[0])/L,(B[1]-A[1])/L,0,(C[1]-A[1])/t.height,...A);c.drawImage(t,j*L,0,L,t.height,0,0,L+1,t.height)
+    if(rapido>.02){c.globalAlpha=forca*rapido;c.drawImage(borradas[i],j*L,0,L,t.height,0,0,L+1,t.height)}
+    // o reflexo do sol fica parado no enquadramento; é a chapa que passa por ele
+    const b=forca*sol*Math.exp(-((s-2.2)**2)/9)*(.8+.2*Math.sin((s-metros)*Math.PI/2))
+    if(b>.02){c.globalCompositeOperation='lighter';c.globalAlpha=b;c.drawImage(reflexos[i],j*L,0,L,80,0,0,L+1,80);c.globalCompositeOperation='source-over'}
+    c.globalAlpha=forca;c.restore()
   }
+  // refletivo em cada poste, que responde ao farol
+  if(a>-15&&a<60){const s=a+.12,P=[chao(-4.6,s-.07,.87),chao(-4.6,s+.07,.87),chao(-4.6,s+.07,.765),chao(-4.6,s-.07,.765)],b=forca*Math.max(farol*Math.exp(-s*s/60),.12)
+   forma(c,P,'#f5a21c');c.globalCompositeOperation='lighter';c.globalAlpha=b;const r=52/(1+s/PROF);c.drawImage(brilho,P[0][0]-r,P[0][1]+12-r,2*r,2*r);c.globalAlpha=forca;c.globalCompositeOperation='source-over'}
  }
 }
-function pista(metros,forca,i,m){
+function pista(metros,forca,i,m,farol,fim){
  if(forca<=0)return
  c.globalAlpha=forca
  // emendas do asfalto, faixa amarela do nosso lado, borda branca e defensa do outro
@@ -224,13 +322,14 @@ function pista(metros,forca,i,m){
  for(let a=-16;a<130;a+=a<20?4:20)tira(c,-3.15,-3.0,a,a+(a<20?4:20),'#f3efe6cc')
  for(let k=-1;k<12;k++){const a=k*12-15+metros%12;if(a>-18)tira(c,1.15,1.3,Math.max(a,-17.5),a+4,'#f5b81c')}
  tira(c,-4.85,-4.35,-16,130,'#00000030')
- defensa(cercas[Math.max(i,1)],metros);if(i===1&&m>0){c.globalAlpha=forca*m;defensa(cercas[2],metros)}
+ brita(metros,forca,fim);c.globalAlpha=forca
+ defensa(Math.max(i,1),metros,farol);if(i===1&&m>0){c.globalAlpha=forca*m;defensa(2,metros,farol)}
  c.globalAlpha=1
 }
 function desenhar(v){
  // em tela estreita, o enquadramento corre até o baú na serra e volta
  const pe=w/h<.9,larg=pe?w*1.5:Math.min(w*.67,h*1.1),e0=larg/1498,x0=pe?w*(.06-.61*(1-Math.abs(clamp(v.cena,1,3)-2))):w-larg-w*.045,y0=h*(pe?.8:.89)-816*e0
- const i=Math.min(Math.floor(v.cena),2),m=v.cena-i
+ const i=Math.min(Math.floor(v.cena),2),m=v.cena-i,sol=clamp(1-Math.abs(v.cena-1))
  c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'
  // aproxima a partir do farol, que começa mais ao centro da tela
  const [fx,fy]=[x0+FAROIS[0][0]*e0,y0+FAROIS[0][1]*e0],z=v.zoom,p=(z-1)/1.25
@@ -238,24 +337,39 @@ function desenhar(v){
  const hy=y0+FUGA[1]*e0
  fundo(i,v.metros/METROS,hy);if(m>0){c.globalAlpha=m;fundo(i+1,v.metros/METROS,hy);c.globalAlpha=1}
  c.translate(x0,y0);c.scale(e0,e0)
- pista(v.metros,CENAS[i].pista*(1-m)+CENAS[i+1].pista*m,i,m)
+ const serra=clamp(1-Math.abs(v.cena-2)),esq=-x0/e0,vista=w/e0
+ neblina(FUGA[1]-330,390,v.metros*9,serra*.95+sol*.3,esq,vista)
+ pista(v.metros,CENAS[i].pista*(1-m)+CENAS[i+1].pista*m,i,m,v.farol*luz,(h-y0)/e0+4)
+ // o sol raspa o asfalto e a sombra do caminhão vem para o nosso lado
+ if(sol>0){const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#ff9a4a70');g.addColorStop(.5,'#ff7a3a2a');g.addColorStop(1,'#ff7a3a00')
+  c.save();c.beginPath();c.rect(-x0/e0,FUGA[1]+14,w/e0,h/e0);c.clip();c.globalCompositeOperation='screen';c.globalAlpha=sol;c.translate(-x0/e0,FUGA[1]+60);c.scale(1150,230);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+  c.globalAlpha=sol*.75;c.drawImage(sombraSol,-200,0);c.globalAlpha=1}
  // facho no chão, à frente do caminhão
  c.globalCompositeOperation='screen'
  c.globalAlpha=v.farol*luz;c.drawImage(facho,-1500,300);c.globalAlpha=1
  c.globalCompositeOperation='source-over'
  c.globalAlpha=.78;c.drawImage(sombra,-200,0);c.globalAlpha=1
+ // piso molhado no galpão e na chegada
+ for(const [k,o] of [[0,clamp(1-v.cena)*.7],[3,clamp(v.cena-2)*.95]])if(o>.02){
+  c.globalCompositeOperation='screen';c.globalAlpha=o;c.drawImage(espelhos[k],0,0)
+  for(const [x,,f] of FAROIS){c.globalAlpha=o*v.farol*luz;c.drawImage(brilho,x-70*f,CHAO-60,140*f,420*f)}
+  c.globalAlpha=1;c.globalCompositeOperation='source-over'}
  c.drawImage(vestidos[i],0,0);if(m>0){c.globalAlpha=m;c.drawImage(vestidos[i+1],0,0);c.globalAlpha=1}
  const rapido=clamp(vel/9),peca=(r,o)=>{c.globalAlpha=o;c.drawImage(r[i],-160,-160);if(m>0){c.globalAlpha=o*m;c.drawImage(r[i+1],-160,-160)}}
  for(const [x,y,rx,ry] of RODAS){
   c.save();c.translate(x,y);c.scale(rx/160,ry/160)
   c.rotate(-v.metros/.5);peca(rodas[0],1);if(rapido>.02)peca(rodas[1],rapido);c.restore()
  }
+ // um fiapo de neblina passa na frente das rodas
+ neblina(CHAO-190,250,v.metros*46,serra*.4,esq,vista)
  c.globalCompositeOperation='lighter'
  const on=v.farol*luz
  for(const [x,y,f] of FAROIS){const r=(110+170*on)*f;c.globalAlpha=on;c.drawImage(brilho,x-r,y-r,2*r,2*r);c.globalAlpha=on*.5;c.drawImage(brilho,x-r*2.6,y-r*.1,r*5.2,r*.2)}
  c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'
  // escurece o topo e a base para os textos
  for(const [a,b,o] of [[0,h*.5,.5],[h,h*.78,.62]]){const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,`rgba(8,12,22,${o})`);g.addColorStop(1,'rgba(8,12,22,0)');c.fillStyle=g;c.fillRect(0,Math.min(a,b),w,Math.abs(a-b))}
+ // grão de filme: muda de lugar conforme o caminhão anda
+ const gx=Math.floor(v.metros*977%256),gy=Math.floor(v.metros*613%256);c.setTransform(1,0,0,1,-gx,-gy);c.fillStyle=grao;c.fillRect(gx,gy,tela.width,tela.height)
 }
 // volumes de cada serviço, da frente para a traseira: foto, largura em % do baú e etiqueta
 const CARGAS=[Array(6).fill(['caixas',14.1,'']),[['maquina',20.2,'Florianópolis'],['tambores',16.4,'Blumenau'],['graos',15.6,'Itajaí'],['volumes',18.5,'Joinville'],['engradado',15.4,'Curitiba']],[['engradado',15.4,'17:00'],['caixas',14.1,'14:00'],['tambores',16.4,'10:30'],['volumes',18.5,'08:00']]]
