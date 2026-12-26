@@ -6,6 +6,7 @@
 <link rel="preload" as="image" href="img/caminhao.webp"><link rel="preload" as="font" type="font/woff2" href="fontes/archivo.woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fontes/archivo.woff2) format('woff2')}
+@font-face{font-family:ParaChoque;font-weight:700;font-display:swap;src:url(fontes/parachoque.woff2) format('woff2')}
 :root{--noite:#0c1220;--faixa:#f5b81c;--oxido:#8e2f22;--bau:#ece4d8;--tinta:#1b1a1c;--lado:clamp(20px,4.4vw,72px)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;background:var(--noite)}
@@ -30,12 +31,23 @@ header .solto:hover,.paradas a:hover{color:var(--faixa)}
 #viagem{height:900vh;position:relative}
 .palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 #cena{position:absolute;inset:0;width:100%;height:100%}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .frase{position:absolute;left:var(--lado);top:clamp(84px,12vh,130px);max-width:min(92vw,1180px);opacity:0;visibility:hidden}
 .frase h1,.frase h2{font-weight:850;font-stretch:125%;font-size:clamp(min(35px,8.8vw),min(5.9vw,10.6vh),104px);line-height:.98;letter-spacing:-.035em;white-space:nowrap;text-shadow:0 2px 28px #0006}
 .frase p{margin-top:18px;font-size:clamp(18px,1.5vw,22px);max-width:34ch;text-shadow:0 1px 12px #000a}
+.frase p.pincel{font:700 clamp(23px,2.3vw,35px)/1.15 ParaChoque,cursive;color:#ffdf9a;max-width:none;text-shadow:.05em .06em 0 #6d1710,0 1px 14px #000a}
+/* a luz do farol alcança a frase a partir de baixo, à direita */
+.farol h1{-webkit-mask:radial-gradient(circle at 105% 190%,#000 calc(var(--luz,1)*17em - 3em),#0003 calc(var(--luz,1)*17em));mask:radial-gradient(circle at 105% 190%,#000 calc(var(--luz,1)*17em - 3em),#0003 calc(var(--luz,1)*17em));margin:-.3em;padding:.3em}
+/* dígito que gira: o zero escondido guarda a largura e a linha de base */
+.dig{display:inline-block;position:relative;line-height:1;color:#0000;text-shadow:none;clip-path:inset(0 -.1em);font-variant-numeric:tabular-nums}
+.dig i{position:absolute;left:0;top:0;color:#fff;font-style:normal;white-space:pre;will-change:transform}
+/* a frase da serra ocupa a cena inteira e é recortada pela silhueta do caminhão */
+.atras{inset:0;max-width:none;-webkit-mask:linear-gradient(#000 0 0),url(img/caminhao.webp) no-repeat;mask:linear-gradient(#000 0 0),url(img/caminhao.webp) no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}
+.atras h2{position:absolute;left:var(--lado)}.atras h2 span{display:inline-block}
+.atras i{position:absolute;left:0;height:26vh;width:300vw;background-size:auto 100%;opacity:.7}
 .painel{position:absolute;inset:auto var(--lado) max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto 1fr;gap:4px 28px;align-items:end;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #000c}
 .painel b{font-weight:800;font-stretch:115%;font-size:clamp(25px,2.7vw,40px);line-height:1;letter-spacing:-.02em}
-.painel span{justify-self:end;text-align:right;font-weight:600}
+.painel>span{justify-self:end;text-align:right;font-weight:600}
 .trilho{grid-column:1/-1;height:4px;margin-top:10px;background:#fff4;position:relative}
 .trilho i{position:absolute;inset:0;background:var(--faixa);transform-origin:0 50%;transform:scaleX(0)}
 footer h2{font-weight:850;font-stretch:125%;font-size:clamp(35px,5vw,80px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
@@ -87,7 +99,7 @@ footer{background:#00050f;color:#fff;position:relative;overflow:hidden}
 .traseira p{position:absolute;font-weight:850;font-stretch:125%;line-height:1;white-space:nowrap;text-align:center}
 .porta{top:33%;width:15.2%;font-size:4.3cqw;letter-spacing:-.04em;color:#5f1c14}
 .porta.e{left:52%}.porta.d{left:71.7%}
-.choque{left:55%;width:29.2%;top:72.1%;font-size:1.8cqw;letter-spacing:-.02em;color:#ffe3a1}
+.choque{left:55%;width:29.2%;top:71.5%;font:700 2.75cqw/1 ParaChoque,cursive!important;color:#ffdf9a;text-shadow:.05em .06em 0 #3d0906}
 .fim{position:absolute;z-index:1;inset:0 52% 0 0;padding:clamp(56px,8vw,120px) 0 40px var(--lado);display:flex;flex-direction:column;align-items:flex-start}
 .fim ul{list-style:none;padding:0;margin-top:clamp(24px,3vw,44px);font-size:clamp(19px,1.6vw,23px);font-weight:600}
 .fim li a{display:inline-block;padding:9px 0;text-decoration-color:var(--faixa);text-decoration-thickness:2px;text-underline-offset:7px}.fim li a:hover{color:var(--faixa)}
@@ -98,10 +110,10 @@ footer{background:#00050f;color:#fff;position:relative;overflow:hidden}
 @media(max-width:1080px){.paradas{display:none}}
 @media(max-width:760px){
  header{height:64px}header .solto{display:none}.pedir{padding:11px 14px}.marca{font-size:21px}
- .frase{top:88px}
+ .frase:not(.atras){top:88px}
  .fim{position:relative;inset:auto;padding:64px var(--lado) 0}
  .traseira{width:215%;margin:-12% 0 0 -103%}.traseira img{-webkit-mask:linear-gradient(#0000,#000 15%);mask:linear-gradient(#0000,#000 15%)}
- .painel{gap:4px 18px}.painel span{font-size:16px;line-height:1.25}
+ .painel{gap:4px 18px}.painel>span{font-size:16px;line-height:1.25}
  .carga{padding-top:92px;justify-content:flex-start;gap:30px}
  .lado{width:min(215vw,calc((100svh - 390px)*2.69));margin:0;transform:translateX(calc((100vw - 2*var(--lado) - 100%)*var(--pan,1)))}
  .carga ul{gap:8px;padding-bottom:160px;margin-top:auto;position:relative}.carga li{padding:0}
@@ -116,10 +128,10 @@ footer{background:#00050f;color:#fff;position:relative;overflow:hidden}
 <header><a class="marca" href="#viagem">ESTIRÃO</a><nav aria-label="Paradas da viagem"><ol class="paradas"><li><a href="#viagem">Galpão</a></li><li><a href="#estrada">Estrada</a></li><li><a href="#serra">Serra</a></li><li><a href="#chegada">Chegada</a></li></ol></nav><a class="solto" href="#servicos">Serviços</a><a class="pedir" href="#cotacao">Pedir cotação</a></header>
 <main>
 <section id="viagem" aria-label="Viagem de São Paulo a Florianópolis"><i class="parada" id="estrada" style="--q:.4"></i><i class="parada" id="serra" style="--q:.62"></i><i class="parada" id="chegada" style="--q:1"></i><div class="palco"><canvas id="cena" aria-hidden="true"></canvas>
-<div class="frase"><h1>O dia começa<br> antes do sol.</h1><p>Role para dirigir de São Paulo a Florianópolis.</p></div>
-<div class="frase"><h2>700 km<br class="estreita"> pela frente.</h2></div>
-<div class="frase"><h2>A serra faz parte<br> do caminho.</h2></div>
-<div class="frase"><h2>Entregue.</h2><p>Saiu de madrugada, chegou no mesmo dia.</p></div>
+<div class="frase farol"><h1>O dia começa<br> antes do sol.</h1><p>Role para dirigir de São Paulo a Florianópolis.</p></div>
+<div class="frase"><h2><span class="oculto">700</span><span id="mil" aria-hidden="true">700</span> km<br class="estreita"> pela frente.</h2></div>
+<div class="frase atras"><h2><span>A</span> <span>serra</span> <span>faz</span> <span>parte</span><br> <span>do</span> <span>caminho.</span></h2><i></i></div>
+<div class="frase"><h2>Entregue.</h2><p class="pincel">Saiu de madrugada, chegou no mesmo dia.</p></div>
 <div class="painel" aria-hidden="true"><b id="hora">04:30</b><b id="km">0 km</b><span id="trecho">São Paulo</span><div class="trilho"><i></i></div></div></div></section>
 <section id="servicos"><div class="carga"><h2>O que vai no baú.</h2>
 <div class="lado" aria-hidden="true"><img src="img/lado.webp" width="1481" height="550" alt=""><div class="abertura"></div></div>
@@ -262,6 +274,7 @@ function texturas(){
  }
  // neblina que emenda nas pontas, e grão de filme
  const n=sorteio(5);nevoa=novo(1600,300,g=>{for(let i=0;i<90;i++){const x=n()*1600,y=90+n()*130,l=90+n()*190,o=.05+n()*.1;for(const d of [-1600,0,1600]){g.save();g.translate(x+d,y);g.scale(l,Math.min(y,300-y)*.95);const k=g.createRadialGradient(0,0,0,0,0,1);k.addColorStop(0,`rgba(255,255,255,${o})`);k.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=k;g.fillRect(-1,-1,2,2);g.restore()}}})
+ nevoa.toBlob(b=>veu.style.backgroundImage=`url(${URL.createObjectURL(b)})`)
  grao=c.createPattern(novo(256,256,g=>{const im=g.createImageData(256,256),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=n()<.5?0:255;d[i+3]=n()*19}g.putImageData(im,0,0)}),'repeat')
 }
 // o chão é desenhado linha a linha: em cada altura da tela a distância é uma só
@@ -277,7 +290,11 @@ function brita(metros,forca,fim){
  }
  c.setTransform(M);c.globalAlpha=1
 }
-function medir(){w=palco.clientWidth;h=palco.clientHeight;dpr=Math.min(devicePixelRatio||1,2);tela.width=w*dpr;tela.height=h*dpr;passo=sec.offsetHeight-h;pedir()}
+function medir(){w=palco.clientWidth;h=palco.clientHeight;dpr=Math.min(devicePixelRatio||1,2);tela.width=w*dpr;tela.height=h*dpr;passo=sec.offsetHeight-h
+ // a frase da serra encosta no teto do caminhão, sem subir no cabeçalho
+ const {pe,e0,y0}=enquadrar(2),teto=y0+22*e0,corpo=Math.min(pe?w*.092:w*.071,(teto-(pe?76:88))/1.72,124);titulo.style.fontSize=corpo+'px';titulo.style.top=teto-corpo*1.72+'px';veu.style.top=teto-corpo*1.1+'px'
+ pedir()}
+const atras=$('.atras'),titulo=$('.atras h2'),veu=$('.atras i'),palavras=all('.atras span'),mil=$('#mil')
 const bruto=()=>clamp((scrollY-sec.offsetTop)/passo)
 
 function fundo(i,m,hy){
@@ -326,9 +343,10 @@ function pista(metros,forca,i,m,farol,fim){
  defensa(Math.max(i,1),metros,farol);if(i===1&&m>0){c.globalAlpha=forca*m;defensa(2,metros,farol)}
  c.globalAlpha=1
 }
+// em tela estreita, o enquadramento corre até o baú na serra e volta
+function enquadrar(cena){const pe=w/h<.9,larg=pe?w*1.5:Math.min(w*.67,h*1.1),e0=larg/1498;return {pe,e0,x0:pe?w*(.06-.61*(1-Math.abs(clamp(cena,1,3)-2))):w-larg-w*.045,y0:h*(pe?.8:.89)-816*e0}}
 function desenhar(v){
- // em tela estreita, o enquadramento corre até o baú na serra e volta
- const pe=w/h<.9,larg=pe?w*1.5:Math.min(w*.67,h*1.1),e0=larg/1498,x0=pe?w*(.06-.61*(1-Math.abs(clamp(v.cena,1,3)-2))):w-larg-w*.045,y0=h*(pe?.8:.89)-816*e0
+ const {pe,e0,x0,y0}=enquadrar(v.cena)
  const i=Math.min(Math.floor(v.cena),2),m=v.cena-i,sol=clamp(1-Math.abs(v.cena-1))
  // da serra para a chegada, uma nuvem cobre tudo e a paisagem troca escondida nela
  const nuvem=i===2?suave(m,.02,.4)*(1-suave(m,.6,.98)):0,troca=i===2?suave(m,.44,.56):m
@@ -397,6 +415,27 @@ function carregar(dt){
  lado.style.setProperty('--pan',1-suave(S[vez].v,.12,.6)*(vez<2?1-suave(S[vez].v,.84,1):1))
  return qb!==alvo
 }
+// números de hodômetro: cada dígito vai pelo caminho mais curto até o próximo
+const COLUNA=[0,1,2,3,4,5,6,7,8,9,0].join('\n')
+function montar(e,t){e.innerHTML=t.replace(/\d/g,`<span class="dig">0<i>${COLUNA}</i></span>`);e.rolos=[...e.querySelectorAll('i')].map(el=>({el}));e.molde=t.replace(/\d/g,'0')}
+const girar=(r,p)=>{r.p=(p%10+10)%10;r.el.style.transform=`translateY(${-r.p}em)`}
+function contar(s,t,dt){
+ const e=$(s),novo=e.molde!==t.replace(/\d/g,'0');if(novo)montar(e,t)
+ let mexe=false;t.match(/\d/g).forEach((n,i)=>{const r=e.rolos[i];if(r.p===+n)return
+  const d=((n-r.p)%10+15)%10-5;if(novo||reduce.matches||Math.abs(d)<.01)return girar(r,+n)
+  girar(r,r.p+d*(1-Math.exp(-dt/70)));mexe=true})
+ return mexe
+}
+// cada frase nasce da cena dela; e vai de 0 a 1 com a rolagem
+const LETRAS=[
+ (e,v,t)=>{const k=reduce.matches?1:suave(t,.35,1.5);e.style.setProperty('--luz',k);return 70+55*k},
+ (e,v)=>{const k=v.estica[1];if(!mil.rolos)montar(mil,'700');[7,0,0].forEach((n,i)=>girar(mil.rolos[i],n-(1-k)*[4,13,27][i]));return 70+55*k},
+ (e,v)=>{const {e0,x0,y0}=enquadrar(v.cena),k=v.estica[2],M=`0 0,${x0}px ${y0}px`,T=`auto,${1498*e0}px auto`
+  e.style.webkitMaskPosition=e.style.maskPosition=M;e.style.webkitMaskSize=e.style.maskSize=T
+  palavras.forEach((p,i)=>{const s=suave(k,i*.09,i*.09+.5);p.style.transform=`translateY(${(1-s)*(.7+i*.22)}em)`;p.style.opacity=s})
+  veu.style.transform=`translateX(${-150+v.metros*.7}vw)`;return 125},
+ (e,v)=>{const k=v.estica[3],freio=Math.sin(Math.PI*clamp((k-.5)/.5)),p=e.lastElementChild
+  e.firstElementChild.style.transform=`translateX(${(1-k)**2*60}vw) skewX(${(1-k)*14-freio*9}deg)`;p.style.opacity=suave(k,.75,1);return 125-38*freio}]
 const texto=(s,t)=>{const e=$(s);if(e.textContent!==t)e.textContent=t}
 function quadro(agora){
  raf=0;const dt=clamp(agora-antes,1,50);antes=agora
@@ -407,13 +446,13 @@ function quadro(agora){
  partida||=agora;const t=(agora-partida)/1000;luz=reduce.matches||t>1.1?1:t<.35?0:t<.45?.7:t<.55?.1:suave(t,.55,1.1)
  const v=viagem(q);vel+=(Math.abs(v.metros-metrosAntes)/dt*1000-vel)*(1-Math.exp(-dt/80));metrosAntes=v.metros;if(vel<.05)vel=0
  if(scrollY<sec.offsetTop+passo+h)desenhar(v)
- frases.forEach((e,i)=>{const o=v.frases[i];e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden';if(o>.01)e.firstElementChild.style.fontStretch=Math.round(70+55*(i?v.estica[i]:reduce.matches?1:suave(t,.35,1.1)))+'%'})
- texto('#hora',v.hora);texto('#km',v.km+' km');texto('#trecho',v.trecho);trilho.style.transform=`scaleX(${v.km/700})`
+ frases.forEach((e,i)=>{const o=v.frases[i];e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden';if(o>.01)e.firstElementChild.style.fontStretch=Math.round(LETRAS[i](e,v,t))+'%'})
+ const girando=[contar('#hora',v.hora,dt),contar('#km',v.km+' km',dt)].some(Boolean);texto('#trecho',v.trecho);trilho.style.transform=`scaleX(${v.km/700})`
  // o nome estica com os quilômetros
  marca.style.fontStretch=(75+Math.round(v.km/14))+'%'
  const aqui=Math.round(v.cena);paradas.forEach((e,i)=>{e.classList.toggle('foi',i<aqui);i===aqui?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current')})
  const mexendo=carregar(dt)
- if(q!==alvo||luz<1||vel||mexendo)pedir()
+ if(q!==alvo||luz<1||t<1.5||vel||mexendo||girando)pedir()
 }
 function pedir(){if(!raf&&vestidos.length)raf=requestAnimationFrame(quadro)}
 addEventListener('scroll',pedir,{passive:true});addEventListener('resize',medir);reduce.addEventListener('change',medir)

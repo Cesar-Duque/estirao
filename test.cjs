@@ -32,6 +32,7 @@ assert.match(mensagem({origem:'a',destino:'b',tipo:'c',carga:' café ',data:'202
 for(let q=0;q<=1;q+=.001){const b=bau(q),com=b.servicos.filter(s=>s.dentro.some(Boolean));assert(com.length<=1&&(!com.length||b.aberto===1),'baú em '+q)}
 DESCANSO.forEach((q,i)=>{const b=bau(q);assert.equal(b.vez,i);assert(b.servicos[i].dentro.every(d=>d===1),'serviço '+i+' incompleto')})
 assert(!/fict[ií]ci|por IA/i.test(html))
+for(const [,f] of html.matchAll(/url\((fontes\/[^)]+)\)/g))assert(fs.existsSync(path.join(__dirname,f)),f)
 
 // os links do topo param nas cenas certas
 PARADAS.slice(1).forEach((q,i)=>assert.equal(+html.match(new RegExp(`id="${['estrada','serra','chegada'][i]}" style="--q:([\\d.]+)`))[1],q))
